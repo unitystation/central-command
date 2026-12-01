@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from accounts.models import Account
 from forks.models import Fork
 
 
@@ -11,3 +12,8 @@ class ForkSerializer(serializers.ModelSerializer):
 
     def validate_domain(self, value: str) -> str:
         return value.lower().rstrip(".")
+
+
+class TransferForkOwnershipSerializer(serializers.Serializer):
+    fork_name = serializers.CharField(max_length=25)
+    new_owner = serializers.PrimaryKeyRelatedField(queryset=Account.objects.all())
