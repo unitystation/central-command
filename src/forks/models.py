@@ -5,7 +5,7 @@ from django.db.models.functions import Lower
 
 
 class Fork(models.Model):
-    name = models.CharField(max_length=124)
+    name = models.CharField(max_length=124, unique=True)
     domain = models.CharField(max_length=253, blank=True, validators=[DomainNameValidator()])
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="forks")
     blacklisted = models.BooleanField(default=False)
