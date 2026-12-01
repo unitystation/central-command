@@ -9,7 +9,7 @@ from .serializers import ForkSerializer
 
 
 class RegisterForkView(CreateAPIView):
-    """Register a fork for the authenticated account. No approval is required."""
+    """Submit a pending fork registration for the authenticated account."""
 
     serializer_class = ForkSerializer
     queryset = Fork.objects.all()
@@ -19,7 +19,7 @@ class RegisterForkView(CreateAPIView):
 
 
 class ListOwnedForksView(ListAPIView):
-    """List the authenticated account's fork registrations, including blacklist status."""
+    """List the authenticated account's fork registrations, including their status."""
 
     serializer_class = ForkSerializer
 

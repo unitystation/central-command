@@ -5,14 +5,21 @@ from django.db.models.functions import Lower
 
 
 class Fork(models.Model):
-    name = models.CharField(max_length=124, unique=True)
-    domain = models.CharField(max_length=253, blank=True, validators=[DomainNameValidator()])
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="forks")
-    blacklisted = models.BooleanField(default=False)
+    class Status(models.TextChoices):
+        PENDING = "pending"
+        APPROVED = "approved"
+        BLACKLISTED = "blacklisted"
+
+    name = models.CharField(max_length=25)
+    domain = models.CharField(max_length=253, validators=[DomainNameValidator()])
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forks")
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
+    requested_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(Lower("domain"), condition=~models.Q(domain=""), name="forks_unique_domain")
+            models.UniqueConstraint(Lower("name"), condition=~models.Q(status="pending"), name="forks_unique_name"),
+            models.UniqueConstraint(Lower("domain"), condition=~models.Q(status="pending"), name="forks_unique_domain"),
         ]
 
     def __str__(self) -> str:
