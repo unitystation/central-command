@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
             name='Fork',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=124)),
+                ('name', models.CharField(max_length=124, unique=True)),
                 ('domain', models.CharField(blank=True, max_length=253, validators=[django.core.validators.DomainNameValidator()])),
                 ('blacklisted', models.BooleanField(default=False)),
                 ('owner', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='forks', to=settings.AUTH_USER_MODEL)),
