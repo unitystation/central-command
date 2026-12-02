@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "accounts",
     "persistence",
     "baby_serverlist",
+    "forks",
     "drf_spectacular",
     "mail_tools",
 ]
