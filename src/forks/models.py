@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.core.validators import DomainNameValidator
 from django.db import models
 from django.db.models.functions import Lower
 
@@ -11,7 +10,6 @@ class Fork(models.Model):
         BLACKLISTED = "blacklisted"
 
     name = models.CharField(max_length=25)
-    domain = models.CharField(max_length=253, validators=[DomainNameValidator()])
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forks")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
     requested_at = models.DateTimeField(auto_now_add=True)
@@ -19,12 +17,24 @@ class Fork(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(Lower("name"), condition=~models.Q(status="pending"), name="forks_unique_name"),
-            models.UniqueConstraint(Lower("domain"), condition=~models.Q(status="pending"), name="forks_unique_domain"),
         ]
 
     def __str__(self) -> str:
-        return f"{self.name} ({self.domain})" if self.domain else self.name
+        return self.name
 
-    def clean(self):
-        super().clean()
-        self.domain = self.domain.lower().rstrip(".")
+
+class Build(models.Model):
+    fork = models.ForeignKey(Fork, on_delete=models.CASCADE, related_name="builds")
+    version = models.CharField(max_length=128)
+    windows_url = models.URLField(max_length=2048)
+    linux_url = models.URLField(max_length=2048)
+    macos_url = models.URLField(max_length=2048)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(fields=["fork", "version"], name="forks_unique_build_version"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.fork.name} {self.version}"
