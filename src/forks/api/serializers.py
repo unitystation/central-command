@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from accounts.models import Account
-from forks.models import Build, Fork
+from forks.models import Build, Fork, validate_https_url
 
 
 class BuildSerializer(serializers.ModelSerializer):
@@ -26,22 +25,6 @@ class BuildKeySerializer(serializers.Serializer):
 
 
 class RegisterBuildSerializer(BuildKeySerializer):
-    windows_url = serializers.URLField(max_length=2048)
-    linux_url = serializers.URLField(max_length=2048)
-    macos_url = serializers.URLField(max_length=2048)
-
-
-class UpdateBuildSerializer(BuildKeySerializer):
-    windows_url = serializers.URLField(max_length=2048, required=False)
-    linux_url = serializers.URLField(max_length=2048, required=False)
-    macos_url = serializers.URLField(max_length=2048, required=False)
-
-    def validate(self, attrs):
-        if not any(field in attrs for field in ("windows_url", "linux_url", "macos_url")):
-            raise serializers.ValidationError("Provide at least one download URL to update.")
-        return attrs
-
-
-class TransferForkOwnershipSerializer(serializers.Serializer):
-    fork_name = serializers.CharField(max_length=25)
-    new_owner = serializers.PrimaryKeyRelatedField(queryset=Account.objects.all())
+    windows_url = serializers.URLField(max_length=2048, validators=[validate_https_url])
+    linux_url = serializers.URLField(max_length=2048, validators=[validate_https_url])
+    macos_url = serializers.URLField(max_length=2048, validators=[validate_https_url])

@@ -1,3 +1,4 @@
+import django.core.validators
 import django.db.models.deletion
 from django.db import migrations, models
 
@@ -13,9 +14,9 @@ class Migration(migrations.Migration):
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("version", models.CharField(max_length=128)),
-                ("windows_url", models.URLField(max_length=2048)),
-                ("linux_url", models.URLField(max_length=2048)),
-                ("macos_url", models.URLField(max_length=2048)),
+                ("windows_url", models.URLField(max_length=2048, validators=[django.core.validators.URLValidator(schemes=["https"])])),
+                ("linux_url", models.URLField(max_length=2048, validators=[django.core.validators.URLValidator(schemes=["https"])])),
+                ("macos_url", models.URLField(max_length=2048, validators=[django.core.validators.URLValidator(schemes=["https"])])),
                 ("fork", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="builds", to="forks.fork")),
             ],
             options={

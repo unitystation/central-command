@@ -1,6 +1,9 @@
 from django.conf import settings
+from django.core.validators import URLValidator
 from django.db import models
 from django.db.models.functions import Lower
+
+validate_https_url = URLValidator(schemes=["https"])
 
 
 class Fork(models.Model):
@@ -26,9 +29,9 @@ class Fork(models.Model):
 class Build(models.Model):
     fork = models.ForeignKey(Fork, on_delete=models.CASCADE, related_name="builds")
     version = models.CharField(max_length=128)
-    windows_url = models.URLField(max_length=2048)
-    linux_url = models.URLField(max_length=2048)
-    macos_url = models.URLField(max_length=2048)
+    windows_url = models.URLField(max_length=2048, validators=[validate_https_url])
+    linux_url = models.URLField(max_length=2048, validators=[validate_https_url])
+    macos_url = models.URLField(max_length=2048, validators=[validate_https_url])
 
     class Meta:
         ordering = ["id"]
