@@ -25,15 +25,7 @@ class BuildKeySerializer(serializers.Serializer):
     version = serializers.CharField(max_length=128)
 
 
-class BuildDownloadRequestSerializer(BuildKeySerializer):
-    platform = serializers.ChoiceField(choices=("windows", "linux", "macos"))
-
-
-class BuildDownloadSerializer(serializers.Serializer):
-    download_url = serializers.URLField(max_length=2048)
-
-
-class AddBuildSerializer(BuildKeySerializer):
+class RegisterBuildSerializer(BuildKeySerializer):
     windows_url = serializers.URLField(max_length=2048)
     linux_url = serializers.URLField(max_length=2048)
     macos_url = serializers.URLField(max_length=2048)
