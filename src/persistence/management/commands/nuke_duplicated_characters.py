@@ -47,16 +47,16 @@ class Command(BaseCommand):
 
     @staticmethod
     def get_character_map(account) -> dict:
-        """Returns a dictionary mapping character data (as serialized JSON) to a list of characters."""
+        """Returns a dictionary mapping forks and serialized character data to a list of characters."""
         characters = Character.objects.filter(account=account)
-        character_map: dict[str, list[Character]] = {}
+        character_map: dict[tuple[int, str], list[Character]] = {}
 
         for character in characters:
-            data_str = json.dumps(character.data, sort_keys=True)
-            if data_str in character_map:
-                character_map[data_str].append(character)
+            key = (character.fork_compatibility_id, json.dumps(character.data, sort_keys=True))
+            if key in character_map:
+                character_map[key].append(character)
             else:
-                character_map[data_str] = [character]
+                character_map[key] = [character]
 
         return character_map
 
