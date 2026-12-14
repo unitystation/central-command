@@ -6,7 +6,7 @@ from .models import BabyServer
 
 @admin.register(BabyServer)
 class BabyServerAdmin(admin.ModelAdmin):
-    list_display = ("id", "owner", "whitelisted", "serverlist_token_display")
+    list_display = ("id", "owner", "fork", "whitelisted", "serverlist_token_display")
     search_fields = ("id", "owner__email", "owner__unique_identifier")
     list_filter = ("whitelisted",)
     readonly_fields = ("serverlist_token",)

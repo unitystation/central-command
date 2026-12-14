@@ -16,6 +16,13 @@ class BabyServer(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     serverlist_token = models.TextField(unique=True, editable=False)
     whitelisted = models.BooleanField(default=False)
+    fork = models.ForeignKey(
+        "forks.Fork",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="baby_servers",
+    )
     owner = models.ForeignKey(
         Account,
         on_delete=models.CASCADE,

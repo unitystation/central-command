@@ -1,12 +1,18 @@
 from rest_framework import serializers
 
+from forks.models import Fork
+
+
+class CreateBabyServerSerializer(serializers.Serializer):
+    fork = serializers.PrimaryKeyRelatedField(queryset=Fork.objects.filter(status=Fork.Status.APPROVED))
+
 
 class ServerStatusSerializer(serializers.Serializer):
     ServerToken = serializers.CharField()
     Passworded = serializers.BooleanField()
     ServerName = serializers.CharField()
-    ForkName = serializers.CharField()
-    BuildVersion = serializers.IntegerField()
+    ForkName = serializers.CharField(read_only=True)
+    BuildVersion = serializers.CharField(max_length=128)
     CurrentMap = serializers.CharField()
     GameMode = serializers.CharField()
     IngameTime = serializers.CharField()
@@ -15,9 +21,6 @@ class ServerStatusSerializer(serializers.Serializer):
     PlayerCountMax = serializers.IntegerField()
     ServerIP = serializers.CharField()
     ServerPort = serializers.IntegerField()
-    WinDownload = serializers.CharField()
-    OSXDownload = serializers.CharField()
-    LinuxDownload = serializers.CharField()
     fps = serializers.IntegerField()
     GoodFileVersion = serializers.CharField()
 
@@ -26,7 +29,7 @@ class CachedServerStatusSerializer(serializers.Serializer):
     Passworded = serializers.BooleanField()
     ServerName = serializers.CharField()
     ForkName = serializers.CharField()
-    BuildVersion = serializers.IntegerField()
+    BuildVersion = serializers.CharField(max_length=128)
     CurrentMap = serializers.CharField()
     GameMode = serializers.CharField()
     IngameTime = serializers.CharField()
