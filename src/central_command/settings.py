@@ -175,7 +175,7 @@ MEMCACHED_PORT = os.environ.get("MEMCACHED_PORT", "11211")
 
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.memcached.PyMemcacheCache",
+        "BACKEND": os.environ.get("CACHE_BACKEND", "django.core.cache.backends.memcached.PyMemcacheCache"),
         "LOCATION": f"{MEMCACHED_HOST}:{MEMCACHED_PORT}",
     }
 }
