@@ -8,11 +8,12 @@ from rest_framework.generics import CreateAPIView, GenericAPIView, ListAPIView, 
 from rest_framework.response import Response
 
 from accounts.models import Account
-from forks.models import Build, Fork
+from forks.models import Build, Fork, ForkRequest
 
 from .serializers import (
     BuildKeySerializer,
     BuildSerializer,
+    ForkRequestSerializer,
     ForkSerializer,
     RegisterBuildSerializer,
 )
@@ -21,8 +22,8 @@ from .serializers import (
 class RegisterForkView(CreateAPIView):
     """Submit a pending fork registration for the authenticated account."""
 
-    serializer_class = ForkSerializer
-    queryset = Fork.objects.all()
+    serializer_class = ForkRequestSerializer
+    queryset = ForkRequest.objects.all()
 
     def perform_create(self, serializer):
         serializer.save(owner=cast(Account, self.request.user))
@@ -34,7 +35,10 @@ class ListOwnedForksView(ListAPIView):
     serializer_class = ForkSerializer
 
     def get_queryset(self):
-        return Fork.objects.filter(owner=cast(Account, self.request.user)).prefetch_related("builds").order_by("id")
+        owner = cast(Account, self.request.user)
+        forks = Fork.objects.filter(owner=owner).prefetch_related("builds")
+        requests = ForkRequest.objects.filter(owner=owner)
+        return sorted([*forks, *requests], key=lambda item: item.requested_at)
 
 
 def get_owned_approved_fork(request, fork_name):

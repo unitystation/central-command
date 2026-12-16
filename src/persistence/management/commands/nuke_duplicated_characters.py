@@ -49,7 +49,7 @@ class Command(BaseCommand):
     def get_character_map(account) -> dict:
         """Returns a dictionary mapping forks and serialized character data to a list of characters."""
         characters = Character.objects.filter(account=account)
-        character_map: dict[tuple[int, str], list[Character]] = {}
+        character_map: dict[tuple[str, str], list[Character]] = {}
 
         for character in characters:
             key = (character.fork_compatibility_id, json.dumps(character.data, sort_keys=True))
