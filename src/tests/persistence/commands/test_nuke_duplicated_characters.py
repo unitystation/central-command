@@ -4,6 +4,7 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from accounts.models import Account
+from forks.models import Fork
 from persistence.models import Character
 
 
@@ -16,6 +17,7 @@ class DeleteDuplicateCharactersCommandTest(TestCase):
         self.account2 = Account.objects.create(
             unique_identifier="testuser2", username="testuser2", email="user2@test.com"
         )
+        self.fork = Fork.objects.create(name="Unitystation", owner=self.account1)
 
         # Define character data
         data_unique1 = {"Name": "Unique Character", "Age": 30}
@@ -23,16 +25,27 @@ class DeleteDuplicateCharactersCommandTest(TestCase):
         data_duplicate = {"Name": "Duplicate Character", "Age": 40}
 
         # Add characters to account1
-        Character.objects.create(account=self.account1, data=data_unique1)
-        Character.objects.create(account=self.account1, data=data_unique2)
-        Character.objects.create(account=self.account1, data=data_duplicate)
-        Character.objects.create(account=self.account1, data=data_duplicate)
+        Character.objects.create(account=self.account1, fork_compatibility=self.fork, data=data_unique1)
+        Character.objects.create(account=self.account1, fork_compatibility=self.fork, data=data_unique2)
+        Character.objects.create(account=self.account1, fork_compatibility=self.fork, data=data_duplicate)
+        Character.objects.create(account=self.account1, fork_compatibility=self.fork, data=data_duplicate)
 
         # Add characters to account2
-        Character.objects.create(account=self.account2, data=data_unique1)
-        Character.objects.create(account=self.account2, data=data_unique2)
-        Character.objects.create(account=self.account2, data=data_duplicate)
-        Character.objects.create(account=self.account2, data=data_duplicate)
+        Character.objects.create(account=self.account2, fork_compatibility=self.fork, data=data_unique1)
+        Character.objects.create(account=self.account2, fork_compatibility=self.fork, data=data_unique2)
+        Character.objects.create(account=self.account2, fork_compatibility=self.fork, data=data_duplicate)
+        Character.objects.create(account=self.account2, fork_compatibility=self.fork, data=data_duplicate)
+
+    def test_preserves_matching_characters_on_different_forks(self):
+        other_fork = Fork.objects.create(name="Other", owner=self.account1)
+        character = Character.objects.create(
+            account=self.account1, fork_compatibility=other_fork, data={"Name": "Unique Character", "Age": 30}
+        )
+
+        call_command("nuke_duplicated_characters")
+
+        self.assertTrue(Character.objects.filter(pk=character.pk).exists())
+        self.assertEqual(Character.objects.filter(account=self.account1).count(), 4)
 
     def test_delete_duplicate_characters_command(self):
         # Verify initial character counts

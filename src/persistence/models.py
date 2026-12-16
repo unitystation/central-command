@@ -7,10 +7,15 @@ class Character(models.Model):
     account = models.ForeignKey("accounts.Account", on_delete=models.CASCADE)
     """To what account/server is this character related to?"""
 
-    fork_compatibility = models.CharField(
-        max_length=25,
-        help_text='What fork is this character compatible with? This is a simple string, like "Unitystation" or "tg".',
-        default="Unitystation",
+    fork_compatibility = models.ForeignKey(
+        "forks.Fork",
+        on_delete=models.PROTECT,
+        help_text="What registered fork is this character compatible with?",
+    )
+
+    public = models.BooleanField(
+        default=False,
+        help_text="Can other forks pull this character sheet? If not, only the associated fork can see it.",
     )
 
     character_sheet_version = models.CharField(
