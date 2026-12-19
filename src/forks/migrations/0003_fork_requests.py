@@ -5,6 +5,8 @@ import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
 
+import forks.validators
+
 
 def reject_existing_forks(apps, schema_editor):
     alias = schema_editor.connection.alias
@@ -27,7 +29,15 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="Fork",
             fields=[
-                ("name", models.CharField(max_length=25, primary_key=True, serialize=False)),
+                (
+                    "name",
+                    models.CharField(
+                        max_length=25,
+                        primary_key=True,
+                        serialize=False,
+                        validators=[forks.validators.ForkNameValidator()],
+                    ),
+                ),
                 (
                     "status",
                     models.CharField(
@@ -56,7 +66,7 @@ class Migration(migrations.Migration):
             name="ForkRequest",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
-                ("name", models.CharField(max_length=25)),
+                ("name", models.CharField(max_length=25, validators=[forks.validators.ForkNameValidator()])),
                 (
                     "status",
                     models.CharField(

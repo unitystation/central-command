@@ -5,6 +5,8 @@ from django.db import IntegrityError, models, transaction
 from django.db.models.functions import Lower
 from django.utils import timezone
 
+from .validators import ForkNameValidator
+
 validate_https_url = URLValidator(schemes=["https"])
 
 
@@ -13,7 +15,7 @@ class Fork(models.Model):
         APPROVED = "approved"
         BLACKLISTED = "blacklisted"
 
-    name = models.CharField(max_length=25, primary_key=True)
+    name = models.CharField(max_length=25, primary_key=True, validators=[ForkNameValidator()])
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forks")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.APPROVED)
     requested_at = models.DateTimeField(default=timezone.now, editable=False)
@@ -32,7 +34,7 @@ class ForkRequest(models.Model):
         PENDING = "pending"
         REJECTED = "rejected"
 
-    name = models.CharField(max_length=25)
+    name = models.CharField(max_length=25, validators=[ForkNameValidator()])
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="fork_requests")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
     requested_at = models.DateTimeField(default=timezone.now, editable=False)
