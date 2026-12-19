@@ -95,6 +95,3 @@ Some other useful links:
 - http://localhost:8000/accounts/register -> Create an account.
 - http://localhost:8000/accounts/login-credentials -> Test loging in with a username and password.
 - http://localhost:8000/accounts/login-token -> Test loging in with a token (see admin page if you lost the token after login with credentials).
-
-You can also use [Bruno](https://www.usebruno.com/) (a Postman alternative) to test out the API. 
-The Bruno project is included in the repository and you can find it in the 'api-collection' folder in the root of the repository.
