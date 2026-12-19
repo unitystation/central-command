@@ -1,4 +1,5 @@
 #!/bin/sh
+set -e
 
 if [ -n "$DB_NAME" ] && [ "$DB_NAME" = "postgres" ]
 then
