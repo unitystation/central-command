@@ -30,15 +30,21 @@ class RegisterForkView(CreateAPIView):
 
 
 class ListOwnedForksView(ListAPIView):
-    """List the authenticated account's fork registrations, including their status."""
+    """List the authenticated account's forks and their builds."""
 
     serializer_class = ForkSerializer
 
     def get_queryset(self):
         owner = cast(Account, self.request.user)
-        forks = Fork.objects.filter(owner=owner).prefetch_related("builds")
-        requests = ForkRequest.objects.filter(owner=owner)
-        return sorted([*forks, *requests], key=lambda item: item.requested_at)
+        return Fork.objects.filter(owner=owner).prefetch_related("builds").order_by("requested_at", "name")
+
+
+class ListOwnedForkRequestsView(ListAPIView):
+    serializer_class = ForkRequestSerializer
+
+    def get_queryset(self):
+        owner = cast(Account, self.request.user)
+        return ForkRequest.objects.filter(owner=owner).order_by("requested_at", "id")
 
 
 def get_owned_approved_fork(request, fork_name):

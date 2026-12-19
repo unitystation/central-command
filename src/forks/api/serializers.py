@@ -23,8 +23,7 @@ class ForkRequestSerializer(serializers.ModelSerializer):
 
 
 class ForkSerializer(serializers.ModelSerializer):
-    builds = BuildSerializer(many=True, read_only=True, default=list)
-    status = serializers.CharField(read_only=True)
+    builds = BuildSerializer(many=True, read_only=True)
 
     class Meta:
         model = Fork
