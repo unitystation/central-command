@@ -77,11 +77,9 @@ class BabyServerAPITests(APITestCase):
 
     def test_create_baby_server_requires_approved_fork(self) -> None:
         self.client.force_authenticate(self.user)
-        for fork_status in (Fork.Status.PENDING, Fork.Status.BLACKLISTED):
-            fork = Fork.objects.create(name="Unavailable", owner=self.user, status=fork_status)
-            with self.subTest(fork_status=fork_status):
-                response = self.client.post(reverse("baby_serverlist:create"), {"fork": fork.pk})
-                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        blacklisted = Fork.objects.create(name="Unavailable", owner=self.user, status=Fork.Status.BLACKLISTED)
+        response = self.client.post(reverse("baby_serverlist:create"), {"fork": blacklisted.pk})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         for payload in ({}, {"fork": None}, {"fork": 999999}):
             with self.subTest(payload=payload):
                 response = self.client.post(reverse("baby_serverlist:create"), payload, format="json")
@@ -192,7 +190,7 @@ class BabyServerAPITests(APITestCase):
         self.assertEqual(cached_status["BuildVersion"], self.build.version)
 
     def test_post_server_status_rejects_missing_or_unapproved_fork(self) -> None:
-        for fork_status in (None, Fork.Status.PENDING, Fork.Status.BLACKLISTED):
+        for fork_status in (None, Fork.Status.BLACKLISTED):
             baby_server = BabyServer.objects.create(owner=self.user, fork=self.fork if fork_status else None)
             if fork_status:
                 self.fork.status = fork_status

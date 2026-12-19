@@ -5,7 +5,7 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
     dependencies = [
         ("baby_serverlist", "0001_initial"),
-        ("forks", "0002_builds"),
+        ("forks", "0003_fork_requests"),
     ]
 
     operations = [
