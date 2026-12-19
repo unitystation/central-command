@@ -1,5 +1,6 @@
 from typing import cast
 
+from django.conf import settings
 from django.db import transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -25,8 +26,14 @@ class RegisterForkView(CreateAPIView):
     serializer_class = ForkRequestSerializer
     queryset = ForkRequest.objects.all()
 
+    @transaction.atomic
     def perform_create(self, serializer):
-        serializer.save(owner=cast(Account, self.request.user))
+        owner = Account.objects.select_for_update().get(pk=self.request.user.pk)
+        pending_requests = ForkRequest.objects.filter(owner=owner, status=ForkRequest.Status.PENDING)
+        if pending_requests.count() >= settings.MAX_PENDING_FORK_REQUESTS:
+            message = f"You already have {settings.MAX_PENDING_FORK_REQUESTS} pending fork requests. Wait until they are reviewed."
+            raise ValidationError({"non_field_errors": [message]})
+        serializer.save(owner=owner)
 
 
 class ListOwnedForksView(ListAPIView):
