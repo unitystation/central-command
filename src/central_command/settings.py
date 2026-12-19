@@ -295,6 +295,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Whitenoise statics compression and caching
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
+# internal policy
+MAX_PENDING_FORK_REQUESTS = 6
+
 # Website configuration
 WEBSITE_URL = os.environ["WEBSITE_URL"]
 
