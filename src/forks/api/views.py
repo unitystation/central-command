@@ -30,6 +30,8 @@ class RegisterForkView(CreateAPIView):
     def perform_create(self, serializer):
         owner = Account.objects.select_for_update().get(pk=self.request.user.pk)
         pending_requests = ForkRequest.objects.filter(owner=owner, status=ForkRequest.Status.PENDING)
+        if pending_requests.filter(name__iexact=serializer.validated_data["name"]).exists():
+            raise ValidationError({"name": ["You already have a pending request for this fork name."]})
         if pending_requests.count() >= settings.MAX_PENDING_FORK_REQUESTS:
             message = f"You already have {settings.MAX_PENDING_FORK_REQUESTS} pending fork requests. Wait until they are reviewed."
             raise ValidationError({"non_field_errors": [message]})
@@ -47,6 +49,8 @@ class ListOwnedForksView(ListAPIView):
 
 
 class ListOwnedForkRequestsView(ListAPIView):
+    """List the authenticated account's fork requests and their review status."""
+
     serializer_class = ForkRequestSerializer
 
     def get_queryset(self):
