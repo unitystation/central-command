@@ -1,23 +1,8 @@
 from rest_framework import serializers
 
-from forks.models import Fork
+from forks.api.serializers import ApprovedForkField
 
 from ..models import Character
-
-
-class ApprovedForkField(serializers.SlugRelatedField):
-    def __init__(self):
-        super().__init__(slug_field="name", queryset=Fork.objects.filter(status=Fork.Status.APPROVED))
-
-    def to_internal_value(self, data):
-        if not isinstance(data, str):
-            self.fail("invalid")
-        queryset = self.get_queryset()
-        assert queryset is not None
-        try:
-            return queryset.get(name__iexact=data)
-        except Fork.DoesNotExist:
-            self.fail("does_not_exist", slug_name="name", value=data)
 
 
 class CompatibleCharactersRequestSerializer(serializers.Serializer):
