@@ -27,5 +27,6 @@ urlpatterns = [
     path("persistence/", include("persistence.api.urls")),
     path("baby-serverlist/", include("baby_serverlist.api.urls")),
     path("forks/", include("forks.api.urls")),
+    path("servers/", include("serverlist.api.urls")),
     path("mail-tools/", include("mail_tools.urls")),
 ]

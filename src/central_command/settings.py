@@ -44,6 +44,7 @@ ALLOWED_HOSTS = [host.strip() for host in _allowed_hosts.split(",") if host.stri
 _csrf_origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
 CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in _csrf_origins.split(",") if origin.strip()]
 BABY_SERVER_STATUS_TTL_SECONDS = 20
+SERVER_STATUS_TTL_SECONDS = 20
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -60,6 +61,7 @@ INSTALLED_APPS = [
     "persistence",
     "baby_serverlist",
     "forks",
+    "serverlist",
     "drf_spectacular",
     "mail_tools",
 ]
@@ -175,7 +177,7 @@ MEMCACHED_PORT = os.environ.get("MEMCACHED_PORT", "11211")
 
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.memcached.PyMemcacheCache",
+        "BACKEND": os.environ.get("CACHE_BACKEND", "django.core.cache.backends.memcached.PyMemcacheCache"),
         "LOCATION": f"{MEMCACHED_HOST}:{MEMCACHED_PORT}",
     }
 }
