@@ -19,12 +19,10 @@ from commons.cache import (
     set_baby_server_status,
 )
 from commons.error_response import ErrorResponse
-from forks.models import Build, Fork
 
 from .serializers import (
     BabyServerStatusListSerializer,
     BabyServerTokenSerializer,
-    CreateBabyServerSerializer,
     OwnedBabyServerSerializer,
     RegenerateServerlistTokenSerializer,
     ServerStatusSerializer,
@@ -38,12 +36,12 @@ logger = logging.getLogger(__name__)
         request=ServerStatusSerializer,
         responses={
             200: OpenApiResponse(description="Status accepted and cached"),
-            400: OpenApiResponse(description="Invalid payload, token, fork, or build version"),
+            400: OpenApiResponse(description="Invalid payload or signature"),
         },
     )
 )
 class PostServerStatusView(GenericAPIView):
-    """Cache signed statuses only for registered builds of the server's approved fork.
+    """Accepts signed status payloads from baby servers and stores the latest state in cache.
 
     *** Public Endpoint ***
     """
@@ -70,30 +68,8 @@ class PostServerStatusView(GenericAPIView):
         except BabyServer.DoesNotExist:
             return ErrorResponse("Invalid or expired token", status.HTTP_400_BAD_REQUEST)
 
-        if baby_server.fork_id is None:
-            return ErrorResponse("Server has no linked fork", status.HTTP_400_BAD_REQUEST)
-
-        build = (
-            Build.objects.select_related("fork")
-            .filter(
-                fork_id=baby_server.fork_id,
-                fork__status=Fork.Status.APPROVED,
-                version=status_payload["BuildVersion"],
-            )
-            .first()
-        )
-        if build is None:
-            return ErrorResponse("No registered build for an approved fork", status.HTTP_400_BAD_REQUEST)
-
-        downloads = {
-            "WinDownload": build.windows_url,
-            "OSXDownload": build.macos_url,
-            "LinuxDownload": build.linux_url,
-        }
         server_id = str(baby_server.id)
         status_without_token = {key: value for key, value in status_payload.items() if key != "ServerToken"}
-        status_without_token["ForkName"] = build.fork.name
-        status_without_token.update(downloads)
 
         set_baby_server_status(server_id, status_without_token)
         set_baby_server_heartbeat(server_id, datetime.now(tz=UTC).isoformat())
@@ -115,13 +91,10 @@ class CreateBabyServerView(GenericAPIView):
     """
 
     queryset = BabyServer.objects.all()
-    serializer_class = CreateBabyServerSerializer
 
     def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
         user = cast(Account, request.user)
-        baby_server = BabyServer.objects.create(owner=user, fork=serializer.validated_data["fork"])
+        baby_server = BabyServer.objects.create(owner=user)
 
         return Response(
             {
