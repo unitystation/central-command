@@ -1,4 +1,5 @@
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
+from django.http import Http404
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
@@ -26,8 +27,8 @@ class GetCharacterByIdView(GenericAPIView):
 
     def get(self, request, pk):
         try:
-            character = Character.objects.get(pk=pk)
-        except ObjectDoesNotExist:
+            character = self.get_object()
+        except Http404:
             data = {"error": "No character with this ID could be found!"}
             return Response(data, status=status.HTTP_404_NOT_FOUND)
         except PermissionDenied:
